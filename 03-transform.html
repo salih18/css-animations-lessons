@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03 — transform</title>
+<link rel="stylesheet" href="lessons.css">
+
+<!--
+  ============================================================
+  LESSON 3 — `transform` and multi-property transitions
+  ============================================================
+
+  WHY `transform`?
+    transform moves/scales/rotates an element WITHOUT affecting
+    the surrounding layout. The browser offloads transforms to
+    the GPU, so they're cheap and smooth.
+    Animating `top`/`left`/`width` causes layout reflow — slow.
+
+  COMMON FUNCTIONS:
+    translateX(20px)   move right
+    translateY(-8px)   move up (negative Y is up)
+    scale(1.05)        grow by 5%
+    rotate(5deg)       spin
+
+  CHAIN THEM (order matters):
+    transform: translateY(-8px) scale(1.03);
+
+  TRANSITION MULTIPLE PROPERTIES (comma list):
+    transition: transform 300ms ease-out,
+                box-shadow 300ms ease-out;
+
+  This lesson: blue squares that LIFT, SCALE, and SHADOW on
+  hover. Adjust the sliders to taste, then hover any square.
+  ============================================================
+-->
+
+<style>
+  :root {
+    --lift:     -10px;
+    --grow:     1.05;
+    --tilt:     0deg;
+    --duration: 300ms;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 120px);
+    gap: 28px;
+  }
+
+  .square {
+    width: 120px;
+    height: 120px;
+    background: var(--accent);
+    border-radius: 14px;
+    box-shadow: 0 6px 16px rgba(59, 130, 246, 0.25);
+    cursor: pointer;
+
+    /* The lesson: transition BOTH transform and box-shadow,
+       declared as a comma list on the BASE class. */
+    transition: transform  var(--duration) ease-out,
+                box-shadow var(--duration) ease-out;
+  }
+  .square:hover {
+    transform: translateY(var(--lift)) scale(var(--grow)) rotate(var(--tilt));
+    box-shadow: 0 18px 40px rgba(59, 130, 246, 0.4);
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="page-head">
+    <p class="eyebrow">Lesson 03</p>
+    <h1>Transforms &amp; multiple properties</h1>
+    <p class="lede">Lift, scale, tilt, and shadow at the same time — the classic interactive card. Hover a square and watch all four properties animate together.</p>
+  </header>
+
+  <section class="lab">
+    <div class="stage">
+      <div class="grid">
+        <div class="square"></div>
+        <div class="square"></div>
+        <div class="square"></div>
+        <div class="square"></div>
+      </div>
+    </div>
+
+    <aside class="controls">
+      <h2>Live controls</h2>
+
+      <label class="control">
+        <span class="control-header">
+          <span class="control-label">Lift (translateY)</span>
+          <span class="control-value" id="v-lift">-10px</span>
+        </span>
+        <input type="range" min="-40" max="0" step="1" value="-10"
+          oninput="document.documentElement.style.setProperty('--lift', this.value + 'px'); document.getElementById('v-lift').textContent = this.value + 'px';">
+      </label>
+
+      <label class="control">
+        <span class="control-header">
+          <span class="control-label">Grow (scale)</span>
+          <span class="control-value" id="v-grow">1.05</span>
+        </span>
+        <input type="range" min="0.9" max="1.3" step="0.01" value="1.05"
+          oninput="document.documentElement.style.setProperty('--grow', this.value); document.getElementById('v-grow').textContent = this.value;">
+      </label>
+
+      <label class="control">
+        <span class="control-header">
+          <span class="control-label">Tilt (rotate)</span>
+          <span class="control-value" id="v-tilt">0deg</span>
+        </span>
+        <input type="range" min="-20" max="20" step="1" value="0"
+          oninput="document.documentElement.style.setProperty('--tilt', this.value + 'deg'); document.getElementById('v-tilt').textContent = this.value + 'deg';">
+      </label>
+
+      <label class="control">
+        <span class="control-header">
+          <span class="control-label">Duration</span>
+          <span class="control-value" id="v-duration">300ms</span>
+        </span>
+        <input type="range" min="0" max="1500" step="25" value="300"
+          oninput="document.documentElement.style.setProperty('--duration', this.value + 'ms'); document.getElementById('v-duration').textContent = this.value + 'ms';">
+      </label>
+    </aside>
+  </section>
+
+  <section class="walkthrough">
+    <h2>How to build this</h2>
+    <p class="lede">Two new ideas: chained transform functions, and a comma-separated transition that animates multiple properties together.</p>
+
+    <ol class="steps">
+      <li>
+        <h3>Markup: a grid of squares</h3>
+        <p>Each square is just a <code>&lt;div class="square"&gt;</code>. The grid layout is on the parent — the squares themselves don't know how they're arranged.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="dots"><span></span><span></span><span></span></span><span class="filename">index.html</span></div>
+<pre><code><span class="tok-punc">&lt;</span><span class="tok-sel">div</span> <span class="tok-prop">class</span><span class="tok-punc">=</span><span class="tok-str">"grid"</span><span class="tok-punc">&gt;</span>
+  <span class="tok-punc">&lt;</span><span class="tok-sel">div</span> <span class="tok-prop">class</span><span class="tok-punc">=</span><span class="tok-str">"square"</span><span class="tok-punc">&gt;&lt;/</span><span class="tok-sel">div</span><span class="tok-punc">&gt;</span>
+  <span class="tok-punc">&lt;</span><span class="tok-sel">div</span> <span class="tok-prop">class</span><span class="tok-punc">=</span><span class="tok-str">"square"</span><span class="tok-punc">&gt;&lt;/</span><span class="tok-sel">div</span><span class="tok-punc">&gt;</span>
+  <span class="tok-punc">&lt;</span><span class="tok-sel">div</span> <span class="tok-prop">class</span><span class="tok-punc">=</span><span class="tok-str">"square"</span><span class="tok-punc">&gt;&lt;/</span><span class="tok-sel">div</span><span class="tok-punc">&gt;</span>
+  <span class="tok-punc">&lt;</span><span class="tok-sel">div</span> <span class="tok-prop">class</span><span class="tok-punc">=</span><span class="tok-str">"square"</span><span class="tok-punc">&gt;&lt;/</span><span class="tok-sel">div</span><span class="tok-punc">&gt;</span>
+<span class="tok-punc">&lt;/</span><span class="tok-sel">div</span><span class="tok-punc">&gt;</span></code></pre>
+        </div>
+      </li>
+
+      <li>
+        <h3>Style the resting state</h3>
+        <p>A blue square with a soft drop shadow. The shadow's color comes from the same blue, just with low alpha — this is what we'll deepen on hover.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="dots"><span></span><span></span><span></span></span><span class="filename">styles.css</span></div>
+<pre><code><span class="tok-sel">.square</span> <span class="tok-punc">{</span>
+  <span class="tok-prop">width</span><span class="tok-punc">:</span> <span class="tok-num">120px</span><span class="tok-punc">;</span>
+  <span class="tok-prop">height</span><span class="tok-punc">:</span> <span class="tok-num">120px</span><span class="tok-punc">;</span>
+  <span class="tok-prop">background</span><span class="tok-punc">:</span> <span class="tok-num">#3b82f6</span><span class="tok-punc">;</span>
+  <span class="tok-prop">border-radius</span><span class="tok-punc">:</span> <span class="tok-num">14px</span><span class="tok-punc">;</span>
+  <span class="tok-prop">box-shadow</span><span class="tok-punc">:</span> <span class="tok-num">0</span> <span class="tok-num">6px</span> <span class="tok-num">16px</span> <span class="tok-fn">rgba</span><span class="tok-punc">(</span><span class="tok-num">59</span><span class="tok-punc">,</span> <span class="tok-num">130</span><span class="tok-punc">,</span> <span class="tok-num">246</span><span class="tok-punc">,</span> <span class="tok-num">.25</span><span class="tok-punc">);</span>
+<span class="tok-punc">}</span></code></pre>
+        </div>
+      </li>
+
+      <li>
+        <h3>Transition <strong>two</strong> properties at once</h3>
+        <p>Use a comma list. Each entry is a complete transition (property + duration + easing). You can even give them different durations — try <code>transform 300ms ease-out, box-shadow 800ms linear</code> for a dramatic shadow.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="dots"><span></span><span></span><span></span></span><span class="filename">styles.css</span></div>
+<pre><code><span class="tok-sel">.square</span> <span class="tok-punc">{</span>
+  <span class="tok-cm">/* ...styles from step 2 */</span>
+  <span class="tok-prop">transition</span><span class="tok-punc">:</span>
+    <span class="tok-prop">transform</span>  <span class="tok-num">300ms</span> <span class="tok-key">ease-out</span><span class="tok-punc">,</span>
+    <span class="tok-prop">box-shadow</span> <span class="tok-num">300ms</span> <span class="tok-key">ease-out</span><span class="tok-punc">;</span>
+<span class="tok-punc">}</span></code></pre>
+        </div>
+      </li>
+
+      <li>
+        <h3>Chain transform functions on <code>:hover</code></h3>
+        <p>The <code>transform</code> property accepts a list of functions applied left-to-right. Here we move up, grow a touch, and tilt — all in one declaration. The shadow gets bigger and softer to sell the lift.</p>
+        <p><strong>Order matters:</strong> <code>translateY(-10px) scale(1.05)</code> ≠ <code>scale(1.05) translateY(-10px)</code> — the second scales the move distance too.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="dots"><span></span><span></span><span></span></span><span class="filename">styles.css</span></div>
+<pre><code><span class="tok-sel">.square</span><span class="tok-ps">:hover</span> <span class="tok-punc">{</span>
+  <span class="tok-prop">transform</span><span class="tok-punc">:</span> <span class="tok-fn">translateY</span><span class="tok-punc">(</span><span class="tok-num">-10px</span><span class="tok-punc">)</span> <span class="tok-fn">scale</span><span class="tok-punc">(</span><span class="tok-num">1.05</span><span class="tok-punc">)</span> <span class="tok-fn">rotate</span><span class="tok-punc">(</span><span class="tok-num">0deg</span><span class="tok-punc">);</span>
+  <span class="tok-prop">box-shadow</span><span class="tok-punc">:</span> <span class="tok-num">0</span> <span class="tok-num">18px</span> <span class="tok-num">40px</span> <span class="tok-fn">rgba</span><span class="tok-punc">(</span><span class="tok-num">59</span><span class="tok-punc">,</span> <span class="tok-num">130</span><span class="tok-punc">,</span> <span class="tok-num">246</span><span class="tok-punc">,</span> <span class="tok-num">.4</span><span class="tok-punc">);</span>
+<span class="tok-punc">}</span></code></pre>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="notes cols-2">
+    <div class="note">
+      <h3>Why <code>transform</code>, not <code>top</code>?</h3>
+      <p>Transforms run on the GPU and don't trigger layout. Animating <code>top</code> or <code>margin</code> forces the browser to recompute positions every frame — that's where jank comes from.</p>
+    </div>
+    <div class="note">
+      <h3>Chained order matters</h3>
+      <p><code>translateY(-8px) scale(1.05)</code> moves first, then scales the moved version. Reverse them and you get a different result — the scale changes the meaning of the move.</p>
+    </div>
+    <div class="note">
+      <h3>Comma-separated transitions</h3>
+      <p>You can give each property its own duration, easing, and delay:</p>
+      <div class="code-block">
+        <div class="code-header"><span class="dots"><span></span><span></span><span></span></span><span class="filename">styles.css</span></div>
+<pre><code><span class="tok-prop">transition</span><span class="tok-punc">:</span>
+  <span class="tok-prop">transform</span>  <span class="tok-num">300ms</span> <span class="tok-key">ease-out</span><span class="tok-punc">,</span>
+  <span class="tok-prop">box-shadow</span> <span class="tok-num">600ms</span> <span class="tok-key">linear</span><span class="tok-punc">;</span></code></pre>
+      </div>
+    </div>
+    <div class="note">
+      <h3>Try this</h3>
+      <p>Crank duration to <code>1500ms</code> — every hover becomes a slow tease. Then drop it to <code>50ms</code> for snappy, almost-instant feedback. Same code, completely different products.</p>
+    </div>
+  </section>
+
+  <nav class="lesson-nav">
+    <a class="nav-link prev" href="02-transition-shorthand.html">← Previous</a>
+    <a class="nav-link home" href="index.html">All lessons</a>
+    <a class="nav-link next" href="04-keyframes.html">Next →</a>
+  </nav>
+
+</div>
+</body>
+</html>

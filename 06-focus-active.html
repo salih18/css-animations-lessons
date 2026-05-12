@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06 — focus & active states</title>
+<link rel="stylesheet" href="lessons.css">
+
+<!--
+  ============================================================
+  LESSON 6 — `:focus`, `:focus-visible`, and `:active`
+  ============================================================
+
+  THE FOUR STATES OF AN INTERACTIVE ELEMENT:
+    1. resting          (base class)
+    2. :hover           mouse is over it
+    3. :focus / :focus-visible    keyboard focus / programmatic
+    4. :active          the moment of being PRESSED
+
+  USE :focus-visible (NOT :focus):
+    `:focus-visible` only matches when focus came from the
+    keyboard — never on a mouse click. That's the modern way
+    to draw a focus ring without bothering mouse users.
+
+  ORDER MATTERS (LVHA + active last):
+    .btn               base
+    .btn:hover
+    .btn:focus-visible
+    .btn:active        last so it wins during a click
+
+  :active SHOULD BE FAST:
+    Presses feel instant. Make `:active` transitions short
+    (50–100ms). The release uses the longer base transition
+    naturally because `:active` stops matching.
+
+  TRY THE SLIDERS to tune the hover and press durations live.
+  ============================================================
+-->
+
+<style>
+  :root {
+    --base-duration: 200ms;
+    --active-duration: 80ms;
+  }
+
+  .btn {
+    padding: 14px 28px;
+    font: 600 16px/1 inherit;
+    color: white;
+    background: var(--accent);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    outline: none;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+
+    transition:
+      background-color var(--base-duration) ease,
+      box-shadow       var(--base-duration) ease,
+      transform        var(--base-duration) ease;
+  }
+  .btn:hover {
+    background-color: var(--accent-dark);
+    box-shadow: 0 8px 18px rgba(59, 130, 246, 0.4);
+    transform: translateY(-1px);
+  }
+  .btn:focus-visible {
+    box-shadow:
+      0 0 0 3px white,
+      0 0 0 6px var(--accent);
+  }
+  .btn:active {
+    background-color: #1d4ed8;
+    transform: translateY(1px) scale(0.98);
+    box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
+
+    /* SHORTER transition for the press — feels tactile.
+       The release uses the base duration. */
+    transition:
+      background-color var(--active-duration) ease,
+      box-shadow       var(--active-duration) ease,
+      transform        var(--active-duration) ease;
+  }
+  .btn:disabled {
+    background: #cbd5e1;
+    color: #64748b;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .hint {
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--muted);
+    text-align: center;
+    max-width: 360px;
+  }
+  .hint kbd {
+    background: white;
+    border: 1px solid var(--border-strong);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="page-head">
+    <p class="eyebrow">Lesson 06</p>
+    <h1>:focus and :active states</h1>
+    <p class="lede">Build a button that feels real — keyboard ring, press-and-hold, snappy release. The transition on the base class covers all four states.</p>
+  </header>
+
+  <section class="lab">
+    <div class="stage">
+      <div>
+        <div class="btn-row">
+          <button class="btn">Click and hold me</button>
+          <button class="btn" disabled>Disabled</button>
+        </div>
+        <p class="hint">Try <strong>clicking and holding</strong>. Then press <kbd>Tab</kbd> with the keyboard to see the focus ring (it doesn't appear on mouse clicks — that's <code>:focus-visible</code>).</p>
+      </div>
+    </div>
+
+    <aside class="controls">
+      <h2>Live controls</h2>
+
+      <label class="control">
+        <span class="control-header">
+          <span class="control-label">Hover duration</span>
+          <span class="control-value" id="v-base">200ms</span>
+        </span>
+        <input type="range" min="0" max="1000" step="20" value="200"
+          oninput="document.documentElement.style.setProperty('--base-duration', this.value + 'ms'); document.getElementById('v-base').textContent = this.value + 'ms';">
+      </label>
+
+      <label class="control">
+        <span class="control-header">
+          <span class="control-label">Press duration</span>
+          <span class="control-value" id="v-active">80ms</span>
+        </span>
+        <input type="range" min="0" max="500" step="10" value="80"
+          oninput="document.documentElement.style.setProperty('--active-duration', this.value + 'ms'); document.getElementById('v-active').textContent = this.value + 'ms';">
+      </label>
+    </aside>
+  </section>
+
+  <section class="walkthrough">
+    <h2>How to build this</h2>
+    <p class="lede">A button has four states. Style each one separately, then let the transition on the base class smoothly carry between them.</p>
+
+    <ol class="steps">
+      <li>
+        <h3>Markup: a regular button</h3>
+        <p>No tricks. A standard <code>&lt;button&gt;</code> is keyboard-focusable and announces itself to screen readers out of the box.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="dots"><span></span><span></span><span></span></span><span class="filename">index.html</span></div>
+<pre><code><span class="tok-punc">&lt;</span><span class="tok-sel">button</span> <span class="tok-prop">class</span><span class="tok-punc">=</span><span class="tok-str">"btn"</span><span class="tok-punc">&gt;</span>Click and hold me<span class="tok-punc">&lt;/</span><span class="tok-sel">button</span><span class="tok-punc">&gt;</span></code></pre>
+        </div>
+      </li>
+
+      <li>
+        <h3>Base: resting state + the transition</h3>
+        <p>The base class describes how the button looks doing nothing, and declares the transition that will animate between every state below.</p>
+        <p><code>outline: none</code> is intentional — we'll draw our own focus ring with <code>:focus-visible</code> in step 4 so we have full design control.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="dots"><span></span><span></span><span></span></span><span class="filename">base.css</span></div>
+<pre><code><span class="tok-sel">.btn</span> <span class="tok-punc">{</span>
+  <span class="tok-prop">padding</span><span class="tok-punc">:</span> <span class="tok-num">14px</span> <span class="tok-num">28px</span><span class="tok-punc">;</span>
+  <span class="tok-prop">background</span><span class="tok-punc">:</span> <span class="tok-num">#3b82f6</span><span class="tok-punc">;</span>
+  <span class="tok-prop">color</span><span class="tok-punc">:</span> <span class="tok-key">white</span><span class="tok-punc">;</span>
+  <span class="tok-prop">border</span><span class="tok-punc">:</span> <span class="tok-key">none</span><span class="tok-punc">;</span>
+  <span class="tok-prop">border-radius</span><span class="tok-punc">:</span> <span class="tok-num">10px</span><span class="tok-punc">;</span>
+  <span class="tok-prop">outline</span><span class="tok-punc">:</span> <span class="tok-key">none</span><span class="tok-punc">;</span>
+  <span class="tok-prop">transition</span><span class="tok-punc">:</span>
+    <span class="tok-prop">background-color</span> <span class="tok-num">200ms</span> <span class="tok-key">ease</span><span class="tok-punc">,</span>
+    <span class="tok-prop">box-shadow</span>       <span class="tok-num">200ms</span> <span class="tok-key">ease</span><span class="tok-punc">,</span>
+    <span class="tok-prop">transform</span>        <span class="tok-num">200ms</span> <span class="tok-key">ease</span><span class="tok-punc">;</span>
+<span class="tok-punc">}</span></code></pre>
+        </div>
+      </li>
+
+      <li>
+        <h3>Hover: the mouse is over it</h3>
+        <p>Slight lift, deeper shadow, darker background. The transition from step 2 makes this glide in and out.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="dots"><span></span><span></span><span></span></span><span class="filename">hover.css</span></div>
+<pre><code><span class="tok-sel">.btn</span><span class="tok-ps">:hover</span> <span class="tok-punc">{</span>
+  <span class="tok-prop">background-color</span><span class="tok-punc">:</span> <span class="tok-num">#2563eb</span><span class="tok-punc">;</span>
+  <span class="tok-prop">transform</span><span class="tok-punc">:</span> <span class="tok-fn">translateY</span><span class="tok-punc">(</span><span class="tok-num">-1px</span><span class="tok-punc">);</span>
+  <span class="tok-prop">box-shadow</span><span class="tok-punc">:</span> <span class="tok-num">0</span> <span class="tok-num">8px</span> <span class="tok-num">18px</span> <span class="tok-fn">rgba</span><span class="tok-punc">(</span><span class="tok-num">59</span><span class="tok-punc">,</span> <span class="tok-num">130</span><span class="tok-punc">,</span> <span class="tok-num">246</span><span class="tok-punc">,</span> <span class="tok-num">.4</span><span class="tok-punc">);</span>
+<span class="tok-punc">}</span></code></pre>
+        </div>
+      </li>
+
+      <li>
+        <h3>Focus-visible: keyboard ring, not mouse ring</h3>
+        <p><code>:focus-visible</code> only matches when the browser thinks a visible indicator is warranted — keyboard navigation, programmatic focus. Mouse clicks <em>don't</em> trigger it, so you don't get that ugly ring on every press.</p>
+        <p>We use two stacked <code>box-shadow</code> rings instead of <code>outline</code> because they follow the border-radius perfectly.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="dots"><span></span><span></span><span></span></span><span class="filename">focus.css</span></div>
+<pre><code><span class="tok-sel">.btn</span><span class="tok-ps">:focus-visible</span> <span class="tok-punc">{</span>
+  <span class="tok-prop">box-shadow</span><span class="tok-punc">:</span>
+    <span class="tok-num">0</span> <span class="tok-num">0</span> <span class="tok-num">0</span> <span class="tok-num">3px</span> <span class="tok-key">white</span><span class="tok-punc">,</span>
+    <span class="tok-num">0</span> <span class="tok-num">0</span> <span class="tok-num">0</span> <span class="tok-num">6px</span> <span class="tok-num">#3b82f6</span><span class="tok-punc">;</span>
+<span class="tok-punc">}</span></code></pre>
+        </div>
+      </li>
+
+      <li>
+        <h3>Active: the press — fast in, slow out</h3>
+        <p>The <em>press</em> should feel instant, so we override the transition to be much shorter (80ms). The moment the user releases, <code>:active</code> stops matching and the base 200ms transition takes over for a smooth glide back. That asymmetry is what makes the button feel tactile.</p>
+        <p><strong>Important:</strong> put <code>:active</code> LAST in the cascade so it wins over <code>:hover</code> and <code>:focus-visible</code> while the user is pressing.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="dots"><span></span><span></span><span></span></span><span class="filename">active.css</span></div>
+<pre><code><span class="tok-sel">.btn</span><span class="tok-ps">:active</span> <span class="tok-punc">{</span>
+  <span class="tok-prop">background-color</span><span class="tok-punc">:</span> <span class="tok-num">#1d4ed8</span><span class="tok-punc">;</span>
+  <span class="tok-prop">transform</span><span class="tok-punc">:</span> <span class="tok-fn">translateY</span><span class="tok-punc">(</span><span class="tok-num">1px</span><span class="tok-punc">)</span> <span class="tok-fn">scale</span><span class="tok-punc">(</span><span class="tok-num">.98</span><span class="tok-punc">);</span>
+  <span class="tok-prop">box-shadow</span><span class="tok-punc">:</span> <span class="tok-num">0</span> <span class="tok-num">2px</span> <span class="tok-num">4px</span> <span class="tok-fn">rgba</span><span class="tok-punc">(</span><span class="tok-num">59</span><span class="tok-punc">,</span> <span class="tok-num">130</span><span class="tok-punc">,</span> <span class="tok-num">246</span><span class="tok-punc">,</span> <span class="tok-num">.3</span><span class="tok-punc">);</span>
+  <span class="tok-cm">/* Faster transition just for the press */</span>
+  <span class="tok-prop">transition</span><span class="tok-punc">:</span> <span class="tok-prop">all</span> <span class="tok-num">80ms</span> <span class="tok-key">ease</span><span class="tok-punc">;</span>
+<span class="tok-punc">}</span></code></pre>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="notes cols-2">
+    <div class="note">
+      <h3>Pseudo-classes</h3>
+      <p><code>:hover</code>, <code>:focus</code>, <code>:focus-visible</code>, <code>:active</code>, <code>:disabled</code> are <em>pseudo-classes</em> — selectors that match an element in a specific state.</p>
+    </div>
+    <div class="note">
+      <h3>State classes (BEM modifiers)</h3>
+      <p>When you toggle a class from JS (<code>.is-open</code>, <code>.is-loading</code>), that's called a <em>state class</em>. Same transition pattern applies.</p>
+    </div>
+    <div class="note">
+      <h3>Make presses fast</h3>
+      <p>Real buttons resist instantly. Try setting press duration to <code>0ms</code> — the press is snappy, the release glides back smoothly via the base duration. That contrast makes it feel tactile.</p>
+    </div>
+    <div class="note">
+      <h3>Why not <code>:focus</code>?</h3>
+      <p>Old <code>:focus</code> draws the ring even on mouse clicks — ugly. <code>:focus-visible</code> only matches when the browser decides a ring is genuinely needed (keyboard / programmatic focus).</p>
+    </div>
+  </section>
+
+  <nav class="lesson-nav">
+    <a class="nav-link prev" href="05-real-world.html">← Previous</a>
+    <a class="nav-link home" href="index.html">All lessons</a>
+    <span class="nav-link disabled">Next →</span>
+  </nav>
+
+</div>
+</body>
+</html>

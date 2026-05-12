@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSS Animation Lessons</title>
+<link rel="stylesheet" href="lessons.css">
+<style>
+  .hero {
+    margin-bottom: 40px;
+  }
+  .hero h1 {
+    font-size: 44px;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    margin: 0 0 12px;
+  }
+  .hero p {
+    font-size: 18px;
+    color: var(--ink-soft);
+    margin: 0;
+    max-width: 620px;
+  }
+
+  .lessons {
+    display: grid;
+    gap: 16px;
+  }
+  @media (min-width: 720px) {
+    .lessons { grid-template-columns: 1fr 1fr; }
+  }
+
+  .lesson-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 22px 24px;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    box-shadow: var(--shadow-sm);
+    transition:
+      transform 200ms ease-out,
+      box-shadow 200ms ease-out,
+      border-color 200ms ease-out;
+  }
+  .lesson-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--accent);
+    text-decoration: none;
+  }
+  .lesson-card:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px white, 0 0 0 6px var(--accent);
+  }
+  .lesson-card:active {
+    transform: translateY(0);
+    transition: transform 80ms ease-out;
+  }
+
+  .num {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 auto;
+    border-radius: 10px;
+    background: var(--accent);
+    color: white;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .body { flex: 1; min-width: 0; }
+  .title { font-weight: 700; font-size: 16px; margin: 2px 0 4px; }
+  .desc { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tag {
+    font-size: 11px;
+    font-weight: 500;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  footer.foot {
+    margin-top: 48px;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hero">
+    <p class="eyebrow" style="color: var(--accent); font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 10px;">CSS animation lessons</p>
+    <h1>Learn transitions, transforms,<br>and keyframes — by playing with them.</h1>
+    <p>Each lesson has a live demo and sliders. Open the source to read the comments — they're the lesson.</p>
+  </header>
+
+  <nav class="lessons">
+    <a class="lesson-card" href="01-transition-basics.html">
+      <div class="num">1</div>
+      <div class="body">
+        <p class="title">Transition basics</p>
+        <p class="desc">The single line of CSS that turns instant changes into smooth ones.</p>
+        <div class="tags"><span class="tag">transition</span><span class="tag">:hover</span></div>
+      </div>
+    </a>
+
+    <a class="lesson-card" href="02-transition-shorthand.html">
+      <div class="num">2</div>
+      <div class="body">
+        <p class="title">Timing functions</p>
+        <p class="desc">Compare linear, ease, ease-in, ease-out, bouncy, and stepped — racing side by side.</p>
+        <div class="tags"><span class="tag">easing</span><span class="tag">cubic-bezier</span></div>
+      </div>
+    </a>
+
+    <a class="lesson-card" href="03-transform.html">
+      <div class="num">3</div>
+      <div class="body">
+        <p class="title">Transforms &amp; multi-property</p>
+        <p class="desc">Lift, scale, tilt, and shadow at the same time — the classic hover effect.</p>
+        <div class="tags"><span class="tag">transform</span><span class="tag">translateY</span><span class="tag">scale</span></div>
+      </div>
+    </a>
+
+    <a class="lesson-card" href="04-keyframes.html">
+      <div class="num">4</div>
+      <div class="body">
+        <p class="title">@keyframes &amp; animation</p>
+        <p class="desc">Pulse, spin, and bounce — animations that run on their own, no trigger needed.</p>
+        <div class="tags"><span class="tag">@keyframes</span><span class="tag">infinite</span></div>
+      </div>
+    </a>
+
+    <a class="lesson-card" href="05-real-world.html">
+      <div class="num">5</div>
+      <div class="body">
+        <p class="title">Real-world patterns</p>
+        <p class="desc">Loading spinner, fade-up on load, and a staggered list reveal.</p>
+        <div class="tags"><span class="tag">spinner</span><span class="tag">forwards</span><span class="tag">stagger</span></div>
+      </div>
+    </a>
+
+    <a class="lesson-card" href="06-focus-active.html">
+      <div class="num">6</div>
+      <div class="body">
+        <p class="title">:focus and :active</p>
+        <p class="desc">Build a button that feels real — keyboard ring, press-and-hold, snappy release.</p>
+        <div class="tags"><span class="tag">:focus-visible</span><span class="tag">:active</span></div>
+      </div>
+    </a>
+  </nav>
+
+  <footer class="foot">
+    Open each lesson in your browser <em>and</em> in your editor — the source comments are where the learning lives.
+  </footer>
+
+</div>
+</body>
+</html>

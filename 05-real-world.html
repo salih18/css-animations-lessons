@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05 — real-world patterns</title>
+<link rel="stylesheet" href="lessons.css">
+
+<!--
+  ============================================================
+  LESSON 5 — Real-world patterns
+  ============================================================
+
+  Three patterns you'll find in every production UI:
+
+    1. SPINNER — a ring with one colored edge, linear infinite.
+    2. FADE-UP — element starts invisible + below, animates in
+                 once and STAYS (forwards). One-shot, page-load.
+    3. STAGGERED LIST — same animation on each item, each gets
+                 a different `animation-delay` so they appear
+                 in sequence.
+
+  Use the sliders to tune each pattern. Hit "Replay" to retrigger
+  the fade-up and the staggered list (they only run once).
+  ============================================================
+-->
+
+<style>
+  :root {
+    --spin-speed: 0.8s;
+    --fade-duration: 600ms;
+    --stagger-gap: 100ms;
+  }
+
+  /* --- SPINNER --- */
+  .spinner {
+    width: 56px;
+    height: 56px;
+    border: 5px solid var(--code-bg);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin var(--spin-speed) linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* --- FADE-UP CARD --- */
+  .card {
+    background: var(--accent);
+    color: white;
+    padding: 24px 36px;
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(59, 130, 246, 0.25);
+    text-align: center;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp var(--fade-duration) ease-out 100ms forwards;
+  }
+  .card h3 { margin: 0 0 4px; font-size: 16px; }
+  .card p  { margin: 0; font-size: 13px; opacity: 0.9; }
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* --- STAGGERED LIST --- */
+  .list { list-style: none; padding: 0; margin: 0; min-width: 220px; }
+  .list li {
+    background: white;
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    margin: 6px 0;
+    border-radius: 8px;
+    font-size: 14px;
+    color: var(--ink-soft);
+    opacity: 0;
+    transform: translateX(-24px);
+    animation: slideIn 400ms ease-out forwards;
+  }
+  .list li:nth-child(1) { animation-delay: calc(1 * var(--stagger-gap)); }
+  .list li:nth-child(2) { animation-delay: calc(2 * var(--stagger-gap)); }
+  .list li:nth-child(3) { animation-delay: calc(3 * var(--stagger-gap)); }
+  .list li:nth-child(4) { animation-delay: calc(4 * var(--stagger-gap)); }
+  .list li:nth-child(5) { animation-delay: calc(5 * var(--stagger-gap)); }
+  @keyframes slideIn {
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* Stack the three demos vertically inside the stage */
+  .demo-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    align-items: center;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="page-head">
+    <p class="eyebrow">Lesson 05</p>
+    <h1>Real-world patterns</h1>
+    <p class="lede">Spinner, fade-up on load, and staggered list reveal — the three animations you'll write in every project.</p>
+  </header>
+
+  <section class="lab">
+    <div class="stage">
+      <div class="demo-stack" id="stack">
+        <div class="spinner"></div>
+
+        <div class="card">
+          <h3>Welcome back</h3>
+          <p>This card fades up on load.</p>
+        </div>
+
+        <ul class="list">
+          <li>First item</li>
+          <li>Second item</li>
+          <li>Third item</li>
+          <li>Fourth item</li>
+          <li>Fifth item</li>
+        </ul>
+      </div>
+    </div>
+
+    <aside class="controls">
+      <h2>Live controls</h2>
+
+      <label class="control">
+        <span class="control-header">
+          <span class="control-label">Spinner speed</span>
+          <span class="control-value" id="v-spin">0.8s</span>
+        </span>
+        <input type="range" min="0.2" max="3" step="0.1" value="0.8"
+          oninput="document.documentElement.style.setProperty('--spin-speed', this.value + 's'); document.getElementById('v-spin').textContent = this.value + 's';">
+      </label>
+
+      <label class="control">
+        <span class="control-header">
+          <span class="control-label">Fade duration</span>
+          <span class="control-value" id="v-fade">600ms</span>
+        </span>
+        <input type="range" min="100" max="2000" step="50" value="600"
+          oninput="document.documentElement.style.setProperty('--fade-duration', this.value + 'ms'); document.getElementById('v-fade').textContent = this.value + 'ms';">
+      </label>
+
+      <label class="control">
+        <span class="control-header">
+          <span class="control-label">Stagger gap</span>
+          <span class="control-value" id="v-stagger">100ms</span>
+        </span>
+        <input type="range" min="0" max="500" step="10" value="100"
+          oninput="document.documentElement.style.setProperty('--stagger-gap', this.value + 'ms'); document.getElementById('v-stagger').textContent = this.value + 'ms';">
+      </label>
+
+      <div class="control-buttons">
+        <button class="btn-ghost" onclick="
+          var s = document.getElementById('stack');
+          var clone = s.cloneNode(true);
+          s.replaceWith(clone);
+        ">Replay</button>
+      </div>
+    </aside>
+  </section>
+
+  <section class="walkthrough">
+    <h2>How to build this</h2>
+    <p class="lede">Three production patterns, each combining ideas from the earlier lessons. Read through, then steal directly into your own projects.</p>
+
+    <ol class="steps">
+      <li>
+        <h3>Spinner — border trick + infinite spin</h3>
+        <p>The whole spinner is a square <code>&lt;div&gt;</code>. Make all four borders gray, then override <em>just</em> the top with a colored line. Round it into a circle with <code>border-radius: 50%</code> and spin it linearly.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="dots"><span></span><span></span><span></span></span><span class="filename">spinner.css</span></div>
+<pre><code><span class="tok-sel">.spinner</span> <span class="tok-punc">{</span>
+  <span class="tok-prop">width</span><span class="tok-punc">:</span> <span class="tok-num">56px</span><span class="tok-punc">;</span> <span class="tok-prop">height</span><span class="tok-punc">:</span> <span class="tok-num">56px</span><span class="tok-punc">;</span>
+  <span class="tok-prop">border</span><span class="tok-punc">:</span> <span class="tok-num">5px</span> <span class="tok-key">solid</span> <span class="tok-num">#f1f5f9</span><span class="tok-punc">;</span>
+  <span class="tok-prop">border-top-color</span><span class="tok-punc">:</span> <span class="tok-num">#3b82f6</span><span class="tok-punc">;</span>
+  <span class="tok-prop">border-radius</span><span class="tok-punc">:</span> <span class="tok-num">50%</span><span class="tok-punc">;</span>
+  <span class="tok-prop">animation</span><span class="tok-punc">:</span> <span class="tok-sel">spin</span> <span class="tok-num">0.8s</span> <span class="tok-key">linear</span> <span class="tok-key">infinite</span><span class="tok-punc">;</span>
+<span class="tok-punc">}</span>
+<span class="tok-at">@keyframes</span> <span class="tok-sel">spin</span> <span class="tok-punc">{</span> <span class="tok-key">to</span> <span class="tok-punc">{</span> <span class="tok-prop">transform</span><span class="tok-punc">:</span> <span class="tok-fn">rotate</span><span class="tok-punc">(</span><span class="tok-num">360deg</span><span class="tok-punc">);</span> <span class="tok-punc">}</span> <span class="tok-punc">}</span></code></pre>
+        </div>
+      </li>
+
+      <li>
+        <h3>Fade-up — start hidden, animate in, <code>forwards</code></h3>
+        <p>The base class is the <em>starting</em> state: invisible and shifted down. The <code>@keyframes</code> only define the END state. <code>forwards</code> tells the browser "after the animation ends, KEEP the final keyframe" — without it, the card would snap back to invisible.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="dots"><span></span><span></span><span></span></span><span class="filename">fade.css</span></div>
+<pre><code><span class="tok-sel">.card</span> <span class="tok-punc">{</span>
+  <span class="tok-prop">opacity</span><span class="tok-punc">:</span> <span class="tok-num">0</span><span class="tok-punc">;</span>
+  <span class="tok-prop">transform</span><span class="tok-punc">:</span> <span class="tok-fn">translateY</span><span class="tok-punc">(</span><span class="tok-num">20px</span><span class="tok-punc">);</span>
+  <span class="tok-prop">animation</span><span class="tok-punc">:</span> <span class="tok-sel">fadeUp</span> <span class="tok-num">600ms</span> <span class="tok-key">ease-out</span> <span class="tok-num">100ms</span> <span class="tok-key">forwards</span><span class="tok-punc">;</span>
+<span class="tok-punc">}</span>
+<span class="tok-at">@keyframes</span> <span class="tok-sel">fadeUp</span> <span class="tok-punc">{</span>
+  <span class="tok-key">to</span> <span class="tok-punc">{</span> <span class="tok-prop">opacity</span><span class="tok-punc">:</span> <span class="tok-num">1</span><span class="tok-punc">;</span> <span class="tok-prop">transform</span><span class="tok-punc">:</span> <span class="tok-fn">translateY</span><span class="tok-punc">(</span><span class="tok-num">0</span><span class="tok-punc">);</span> <span class="tok-punc">}</span>
+<span class="tok-punc">}</span></code></pre>
+        </div>
+      </li>
+
+      <li>
+        <h3>Stagger — same animation, different delay</h3>
+        <p>Every list item shares one set of keyframes. The only difference per item is <code>animation-delay</code>. We use a CSS variable (<code>--stagger-gap</code>) and multiply it by the item's position so the slider can retune the whole thing at once.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="dots"><span></span><span></span><span></span></span><span class="filename">stagger.css</span></div>
+<pre><code><span class="tok-sel">.list li</span> <span class="tok-punc">{</span>
+  <span class="tok-prop">opacity</span><span class="tok-punc">:</span> <span class="tok-num">0</span><span class="tok-punc">;</span>
+  <span class="tok-prop">transform</span><span class="tok-punc">:</span> <span class="tok-fn">translateX</span><span class="tok-punc">(</span><span class="tok-num">-24px</span><span class="tok-punc">);</span>
+  <span class="tok-prop">animation</span><span class="tok-punc">:</span> <span class="tok-sel">slideIn</span> <span class="tok-num">400ms</span> <span class="tok-key">ease-out</span> <span class="tok-key">forwards</span><span class="tok-punc">;</span>
+<span class="tok-punc">}</span>
+<span class="tok-sel">.list li</span><span class="tok-ps">:nth-child(1)</span> <span class="tok-punc">{</span> <span class="tok-prop">animation-delay</span><span class="tok-punc">:</span> <span class="tok-fn">calc</span><span class="tok-punc">(</span><span class="tok-num">1</span> <span class="tok-punc">*</span> <span class="tok-fn">var</span><span class="tok-punc">(</span><span class="tok-num">--stagger-gap</span><span class="tok-punc">));</span> <span class="tok-punc">}</span>
+<span class="tok-sel">.list li</span><span class="tok-ps">:nth-child(2)</span> <span class="tok-punc">{</span> <span class="tok-prop">animation-delay</span><span class="tok-punc">:</span> <span class="tok-fn">calc</span><span class="tok-punc">(</span><span class="tok-num">2</span> <span class="tok-punc">*</span> <span class="tok-fn">var</span><span class="tok-punc">(</span><span class="tok-num">--stagger-gap</span><span class="tok-punc">));</span> <span class="tok-punc">}</span>
+<span class="tok-sel">.list li</span><span class="tok-ps">:nth-child(3)</span> <span class="tok-punc">{</span> <span class="tok-prop">animation-delay</span><span class="tok-punc">:</span> <span class="tok-fn">calc</span><span class="tok-punc">(</span><span class="tok-num">3</span> <span class="tok-punc">*</span> <span class="tok-fn">var</span><span class="tok-punc">(</span><span class="tok-num">--stagger-gap</span><span class="tok-punc">));</span> <span class="tok-punc">}</span></code></pre>
+        </div>
+      </li>
+
+      <li>
+        <h3>Replay — clone the element to retrigger</h3>
+        <p>CSS animations run once when the element is inserted. To replay them you can't just toggle a class — you need to fool the browser into "seeing" a new element. The cleanest trick is to clone the wrapper and replace it.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="dots"><span></span><span></span><span></span></span><span class="filename">replay.js</span></div>
+<pre><code><span class="tok-key">var</span> s <span class="tok-punc">=</span> document<span class="tok-punc">.</span><span class="tok-fn">getElementById</span><span class="tok-punc">(</span><span class="tok-str">'stack'</span><span class="tok-punc">);</span>
+<span class="tok-key">var</span> clone <span class="tok-punc">=</span> s<span class="tok-punc">.</span><span class="tok-fn">cloneNode</span><span class="tok-punc">(</span><span class="tok-key">true</span><span class="tok-punc">);</span>
+s<span class="tok-punc">.</span><span class="tok-fn">replaceWith</span><span class="tok-punc">(</span>clone<span class="tok-punc">);</span></code></pre>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="notes cols-2">
+    <div class="note">
+      <h3>Why <code>forwards</code> matters</h3>
+      <p>Without it, the card snaps back to <code>opacity:0</code> the instant the animation ends. <code>forwards</code> tells the browser to keep the final keyframe state.</p>
+    </div>
+    <div class="note">
+      <h3>One keyframe, many delays</h3>
+      <p>Sharing a keyframe and varying delay is the standard way to stagger. For large lists, set <code>--i</code> per item in JS and compute <code>calc(var(--i) * 50ms)</code>.</p>
+    </div>
+    <div class="note">
+      <h3>Replay trick</h3>
+      <p>You can also force a reflow by removing and re-adding the class. <code>cloneNode + replaceWith</code> is simpler and works for staggered groups.</p>
+    </div>
+    <div class="note">
+      <h3>These three cover 80%</h3>
+      <p>Loading spinner, one-shot intro, sequenced reveal. Combine them for almost any micro-interaction your UI needs.</p>
+    </div>
+  </section>
+
+  <nav class="lesson-nav">
+    <a class="nav-link prev" href="04-keyframes.html">← Previous</a>
+    <a class="nav-link home" href="index.html">All lessons</a>
+    <a class="nav-link next" href="06-focus-active.html">Next →</a>
+  </nav>
+
+</div>
+</body>
+</html>

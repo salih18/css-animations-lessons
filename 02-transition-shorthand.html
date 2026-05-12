@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 — timing functions</title>
+<link rel="stylesheet" href="lessons.css">
+
+<!--
+  ============================================================
+  LESSON 2 — Timing functions (easing curves)
+  ============================================================
+
+  The third part of `transition` is the EASING — the shape of
+  the speed curve over time. Two animations with the same
+  duration can feel completely different.
+
+  KEYWORD VALUES:
+    linear        constant speed         [mechanical]
+    ease          slow → fast → slow     [the default]
+    ease-in       slow → fast            [heavy, sinking]
+    ease-out      fast → slow            [natural for UI ✓]
+    ease-in-out   slow → fast → slow     [symmetric]
+
+  FUNCTION VALUES:
+    cubic-bezier(x1, y1, x2, y2)   custom curve, can overshoot
+    steps(N, direction)            discrete jumps, no curve
+
+  The same values work for `animation-timing-function`. We use
+  `animation` here to loop continuously so you can compare all
+  curves side-by-side at the same instant.
+
+  PLAY WITH THE LAP TIME SLIDER:
+    - Slow it down to see the easing differences more clearly.
+    - Speed it up to feel which curves "land" the fastest.
+  ============================================================
+-->
+
+<style>
+  :root {
+    --lap: 3.4s;
+  }
+
+  /* Track row.
+     Fieldsets have a quirky intrinsic `min-width: min-content` —
+     a long legend (e.g. cubic-bezier(...)) would push that row
+     wider than the others. Force them all to fill the stage. */
+  .track {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 0 18px 14px;
+    margin: 0 0 14px;
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+  }
+  .track legend {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px;
+    color: var(--ink);
+    padding: 0 8px;
+    margin-left: 4px;
+  }
+  .track legend .val { color: var(--accent); }
+
+  .road {
+    position: relative;
+    height: 52px;
+    margin-top: 2px;
+  }
+  .road::before,
+  .road::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 2px;
+    height: 14px;
+    background: var(--border-strong);
+    transform: translateY(-50%);
+    border-radius: 2px;
+  }
+  .road::before { left: 0; }
+  .road::after  { right: 0; }
+
+  .car {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    font-size: 28px;
+    line-height: 1;
+    transform: translateY(-50%);
+    animation: race var(--lap) infinite alternate;
+    will-change: left;
+  }
+  @keyframes race {
+    from { left: 0; }
+    to   { left: calc(100% - 32px); }
+  }
+
+  .row-linear      .car { animation-timing-function: linear; }
+  .row-ease        .car { animation-timing-function: ease; }
+  .row-ease-in     .car { animation-timing-function: ease-in; }
+  .row-ease-out    .car { animation-timing-function: ease-out; }
+  .row-ease-in-out .car { animation-timing-function: ease-in-out; }
+  .row-bouncy      .car { animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .row-stepped     .car { animation-timing-function: steps(8, end); }
+
+  .pace {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .pace .arrow { color: var(--accent); font-weight: 600; }
+  .pace .word { padding: 1px 7px; border-radius: 4px; background: var(--code-bg); }
+  .pace .word.fast { background: #fee2e2; color: #b91c1c; }
+  .pace .word.slow { background: var(--accent-soft); color: var(--accent-dark); }
+
+  /* Override stage so the long tracks have room */
+  .stage.tracks {
+    display: block;
+    padding: 24px;
+    background: var(--bg);
+  }
+  .stage.tracks::before { background-image: none; }
+
+  .paused .car { animation-play-state: paused; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="page-head">
+    <p class="eyebrow">Lesson 02</p>
+    <h1>Timing functions</h1>
+    <p class="lede">The same trip, seven different speed curves. Watch the cars drift apart — that drift <em>is</em> the easing curve made visible.</p>
+  </header>
+
+  <section class="lab">
+    <div class="stage tracks" id="stage">
+
+      <fieldset class="track row-linear">
+        <legend>linear</legend>
+        <div class="road"><span class="car">🚗</span></div>
+        <p class="pace"><span class="word">constant speed</span> — mechanical, no acceleration</p>
+      </fieldset>
+
+      <fieldset class="track row-ease">
+        <legend>ease <span class="val">(default)</span></legend>
+        <div class="road"><span class="car">🚗</span></div>
+        <p class="pace">
+          <span class="word slow">slow</span><span class="arrow">→</span>
+          <span class="word fast">fast</span><span class="arrow">→</span>
+          <span class="word slow">slow</span> — the browser default
+        </p>
+      </fieldset>
+
+      <fieldset class="track row-ease-in">
+        <legend>ease-in</legend>
+        <div class="road"><span class="car">🚗</span></div>
+        <p class="pace">
+          <span class="word slow">slow</span><span class="arrow">→</span>
+          <span class="word fast">fast</span> — heavy start, screeches in
+        </p>
+      </fieldset>
+
+      <fieldset class="track row-ease-out">
+        <legend>ease-out</legend>
+        <div class="road"><span class="car">🚗</span></div>
+        <p class="pace">
+          <span class="word fast">fast</span><span class="arrow">→</span>
+          <span class="word slow">slow</span> — natural for UI, things "land"
+        </p>
+      </fieldset>
+
+      <fieldset class="track row-ease-in-out">
+        <legend>ease-in-out</legend>
+        <div class="road"><span class="car">🚗</span></div>
+        <p class="pace">
+          <span class="word slow">slow</span><span class="arrow">→</span>
+          <span class="word fast">fast</span><span class="arrow">→</span>
+          <span class="word slow">slow</span> — symmetric
+        </p>
+      </fieldset>
+
+      <fieldset class="track row-bouncy">
+        <legend>cubic-bezier<span class="val">(0.34, 1.56, 0.64, 1)</span></legend>
+        <div class="road"><span class="car">🚗</span></div>
+        <p class="pace"><span class="word fast">overshoots</span> — races past then settles</p>
+      </fieldset>
+
+      <fieldset class="track row-stepped">
+        <legend>steps<span class="val">(8, end)</span></legend>
+        <div class="road"><span class="car">🚗</span></div>
+        <p class="pace"><span class="word">8 jumps</span> — discrete teleports, no curve</p>
+      </fieldset>
+
+    </div>
+
+    <aside class="controls">
+      <h2>Live controls</h2>
+
+      <label class="control">
+        <span class="control-header">
+          <span class="control-label">Lap time</span>
+          <span class="control-value" id="v-lap">3.4s</span>
+        </span>
+        <input type="range" min="0.5" max="8" step="0.1" value="3.4"
+          oninput="document.documentElement.style.setProperty('--lap', this.value + 's'); document.getElementById('v-lap').textContent = this.value + 's';">
+      </label>
+
+      <div class="control-buttons">
+        <button class="btn-ghost" onclick="document.getElementById('stage').classList.toggle('paused'); this.textContent = document.getElementById('stage').classList.contains('paused') ? 'Resume' : 'Pause';">Pause</button>
+      </div>
+    </aside>
+  </section>
+
+  <section class="walkthrough">
+    <h2>How to build this</h2>
+    <p class="lede">One animation, seven timing functions. The trick is sharing a keyframe set and overriding only the timing function per row.</p>
+
+    <ol class="steps">
+      <li>
+        <h3>Markup: one row per timing function</h3>
+        <p>Each row is a <code>&lt;fieldset&gt;</code> with a <code>&lt;legend&gt;</code> showing the function name. The legend gives us that "notched border" look for free.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="dots"><span></span><span></span><span></span></span><span class="filename">index.html</span></div>
+<pre><code><span class="tok-punc">&lt;</span><span class="tok-sel">fieldset</span> <span class="tok-prop">class</span><span class="tok-punc">=</span><span class="tok-str">"track row-ease-out"</span><span class="tok-punc">&gt;</span>
+  <span class="tok-punc">&lt;</span><span class="tok-sel">legend</span><span class="tok-punc">&gt;</span>ease-out<span class="tok-punc">&lt;/</span><span class="tok-sel">legend</span><span class="tok-punc">&gt;</span>
+  <span class="tok-punc">&lt;</span><span class="tok-sel">div</span> <span class="tok-prop">class</span><span class="tok-punc">=</span><span class="tok-str">"road"</span><span class="tok-punc">&gt;</span>
+    <span class="tok-punc">&lt;</span><span class="tok-sel">span</span> <span class="tok-prop">class</span><span class="tok-punc">=</span><span class="tok-str">"car"</span><span class="tok-punc">&gt;</span>🚗<span class="tok-punc">&lt;/</span><span class="tok-sel">span</span><span class="tok-punc">&gt;</span>
+  <span class="tok-punc">&lt;/</span><span class="tok-sel">div</span><span class="tok-punc">&gt;</span>
+<span class="tok-punc">&lt;/</span><span class="tok-sel">fieldset</span><span class="tok-punc">&gt;</span></code></pre>
+        </div>
+      </li>
+
+      <li>
+        <h3>Define the motion once with <code>@keyframes</code></h3>
+        <p>The race itself is the same for every row: drive from the left marker to the right marker. We animate <code>left</code> because <code>%</code> on <code>left</code> resolves against the parent — exactly what we want.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="dots"><span></span><span></span><span></span></span><span class="filename">styles.css</span></div>
+<pre><code><span class="tok-at">@keyframes</span> <span class="tok-sel">race</span> <span class="tok-punc">{</span>
+  <span class="tok-key">from</span> <span class="tok-punc">{</span> <span class="tok-prop">left</span><span class="tok-punc">:</span> <span class="tok-num">0</span><span class="tok-punc">;</span> <span class="tok-punc">}</span>
+  <span class="tok-key">to</span>   <span class="tok-punc">{</span> <span class="tok-prop">left</span><span class="tok-punc">:</span> <span class="tok-fn">calc</span><span class="tok-punc">(</span><span class="tok-num">100%</span> <span class="tok-punc">-</span> <span class="tok-num">32px</span><span class="tok-punc">);</span> <span class="tok-punc">}</span>
+<span class="tok-punc">}</span></code></pre>
+        </div>
+      </li>
+
+      <li>
+        <h3>Apply the animation to every car</h3>
+        <p>Same duration, same loop behavior, applied universally via the <code>.car</code> class. <code>alternate</code> makes it bounce back and forth so we get continuous motion.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="dots"><span></span><span></span><span></span></span><span class="filename">styles.css</span></div>
+<pre><code><span class="tok-sel">.car</span> <span class="tok-punc">{</span>
+  <span class="tok-prop">animation</span><span class="tok-punc">:</span> <span class="tok-sel">race</span> <span class="tok-num">3.4s</span> <span class="tok-key">infinite</span> <span class="tok-key">alternate</span><span class="tok-punc">;</span>
+<span class="tok-punc">}</span></code></pre>
+        </div>
+      </li>
+
+      <li>
+        <h3>Override only <code>animation-timing-function</code> per row</h3>
+        <p>This is the punchline. Every row inherits the same keyframes and duration — the only difference is the timing function. That's why the cars start in sync and drift apart.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="dots"><span></span><span></span><span></span></span><span class="filename">styles.css</span></div>
+<pre><code><span class="tok-sel">.row-linear</span>   <span class="tok-sel">.car</span> <span class="tok-punc">{</span> <span class="tok-prop">animation-timing-function</span><span class="tok-punc">:</span> <span class="tok-key">linear</span><span class="tok-punc">;</span>   <span class="tok-punc">}</span>
+<span class="tok-sel">.row-ease-in</span>  <span class="tok-sel">.car</span> <span class="tok-punc">{</span> <span class="tok-prop">animation-timing-function</span><span class="tok-punc">:</span> <span class="tok-key">ease-in</span><span class="tok-punc">;</span>  <span class="tok-punc">}</span>
+<span class="tok-sel">.row-ease-out</span> <span class="tok-sel">.car</span> <span class="tok-punc">{</span> <span class="tok-prop">animation-timing-function</span><span class="tok-punc">:</span> <span class="tok-key">ease-out</span><span class="tok-punc">;</span> <span class="tok-punc">}</span>
+<span class="tok-sel">.row-bouncy</span>   <span class="tok-sel">.car</span> <span class="tok-punc">{</span>
+  <span class="tok-prop">animation-timing-function</span><span class="tok-punc">:</span> <span class="tok-fn">cubic-bezier</span><span class="tok-punc">(</span><span class="tok-num">0.34</span><span class="tok-punc">,</span> <span class="tok-num">1.56</span><span class="tok-punc">,</span> <span class="tok-num">0.64</span><span class="tok-punc">,</span> <span class="tok-num">1</span><span class="tok-punc">);</span>
+<span class="tok-punc">}</span></code></pre>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="notes cols-2">
+    <div class="note">
+      <h3>Why ease-out feels fastest</h3>
+      <p>It front-loads the motion: most of the distance is covered in the first half. Users perceive the UI as quick even when duration is identical to <code>ease-in</code>.</p>
+      <div class="code-block">
+        <div class="code-header"><span class="dots"><span></span><span></span><span></span></span><span class="filename">recommended.css</span></div>
+<pre><code><span class="tok-prop">transition</span><span class="tok-punc">:</span> <span class="tok-prop">transform</span> <span class="tok-num">200ms</span> <span class="tok-key">ease-out</span><span class="tok-punc">;</span></code></pre>
+      </div>
+    </div>
+
+    <div class="note">
+      <h3>Bouncy curves &gt; 1</h3>
+      <p>In <code>cubic-bezier(x1, y1, x2, y2)</code>, y values are <em>not</em> clamped. y2 above 1 lets the value shoot past the end before settling.</p>
+      <div class="code-block">
+        <div class="code-header"><span class="dots"><span></span><span></span><span></span></span><span class="filename">bouncy.css</span></div>
+<pre><code><span class="tok-prop">animation-timing-function</span><span class="tok-punc">:</span>
+  <span class="tok-fn">cubic-bezier</span><span class="tok-punc">(</span><span class="tok-num">0.34</span><span class="tok-punc">,</span> <span class="tok-num">1.56</span><span class="tok-punc">,</span> <span class="tok-num">0.64</span><span class="tok-punc">,</span> <span class="tok-num">1</span><span class="tok-punc">);</span></code></pre>
+      </div>
+    </div>
+
+    <div class="note">
+      <h3>Steps aren't easing</h3>
+      <p>Discrete jumps instead of a curve. Used for sprite sheets, typewriter effects, and stopwatch-style counters.</p>
+      <div class="code-block">
+        <div class="code-header"><span class="dots"><span></span><span></span><span></span></span><span class="filename">steps.css</span></div>
+<pre><code><span class="tok-prop">animation-timing-function</span><span class="tok-punc">:</span> <span class="tok-fn">steps</span><span class="tok-punc">(</span><span class="tok-num">8</span><span class="tok-punc">,</span> <span class="tok-key">end</span><span class="tok-punc">);</span></code></pre>
+      </div>
+    </div>
+
+    <div class="note">
+      <h3>Same values in <code>@keyframes</code></h3>
+      <p>Whether you write <code>transition-timing-function</code> or <code>animation-timing-function</code>, the value syntax is identical.</p>
+      <div class="code-block">
+        <div class="code-header"><span class="dots"><span></span><span></span><span></span></span><span class="filename">both.css</span></div>
+<pre><code><span class="tok-prop">transition-timing-function</span><span class="tok-punc">:</span> <span class="tok-key">ease-out</span><span class="tok-punc">;</span>
+<span class="tok-prop">animation-timing-function</span><span class="tok-punc">:</span> <span class="tok-key">ease-out</span><span class="tok-punc">;</span></code></pre>
+      </div>
+    </div>
+  </section>
+
+  <nav class="lesson-nav">
+    <a class="nav-link prev" href="01-transition-basics.html">← Previous</a>
+    <a class="nav-link home" href="index.html">All lessons</a>
+    <a class="nav-link next" href="03-transform.html">Next →</a>
+  </nav>
+
+</div>
+</body>
+</html>

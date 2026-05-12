@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04 — keyframes</title>
+<link rel="stylesheet" href="lessons.css">
+
+<!--
+  ============================================================
+  LESSON 4 — `@keyframes` and `animation`
+  ============================================================
+
+  TRANSITION vs ANIMATION:
+    transition  → A → B animation, needs a trigger (hover, etc.)
+    animation   → multi-step timeline, can run automatically,
+                  loop, reverse, repeat forever
+
+  TWO STEPS:
+    1. Define a timeline:
+         @keyframes pulse {
+           0%   { transform: scale(1); }
+           50%  { transform: scale(1.3); }
+           100% { transform: scale(1); }
+         }
+       Shortcut: `from {}` = 0%, `to {}` = 100%.
+
+    2. Apply it:
+         animation: pulse 1.5s ease-in-out infinite;
+
+  KEY KEYWORDS:
+    infinite     loop forever
+    <N>          loop N times
+    alternate    reverse on every other loop (ping-pong)
+    forwards     keep the final keyframe after finishing
+    reverse      play backwards
+
+  TRY THE SLIDERS to tune duration and scale amount live.
+  ============================================================
+-->
+
+<style>
+  :root {
+    --pulse-duration: 1.5s;
+    --pulse-scale: 1.3;
+    --spin-duration: 2s;
+    --bounce-height: -40px;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1);              opacity: 1;   }
+    50%      { transform: scale(var(--pulse-scale)); opacity: 0.6; }
+  }
+  @keyframes spin {
+    from { transform: rotate(0deg);   }
+    to   { transform: rotate(360deg); }
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(var(--bounce-height)); }
+  }
+
+  .dots {
+    display: flex;
+    gap: 40px;
+    align-items: center;
+  }
+
+  .dot {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+  }
+
+  .dot.pulse {
+    background: var(--accent);
+    animation: pulse var(--pulse-duration) ease-in-out infinite;
+  }
+  .dot.spin {
+    background: #facc15;
+    border-radius: 14px;
+    animation: spin var(--spin-duration) linear infinite;
+  }
+  .dot.bounce {
+    background: #ec4899;
+    animation: bounce 0.9s ease-in-out infinite;
+  }
+
+  .paused .dot { animation-play-state: paused; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="page-head">
+    <p class="eyebrow">Lesson 04</p>
+    <h1>@keyframes &amp; animation</h1>
+    <p class="lede">Animations don't need a trigger. Define a timeline once, then let it loop, bounce, or play forever.</p>
+  </header>
+
+  <section class="lab">
+    <div class="stage" id="stage">
+      <div class="dots">
+        <div class="dot pulse"></div>
+        <div class="dot spin"></div>
+        <div class="dot bounce"></div>
+      </div>
+    </div>
+
+    <aside class="controls">
+      <h2>Live controls</h2>
+
+      <label class="control">
+        <span class="control-header">
+          <span class="control-label">Pulse duration</span>
+          <span class="control-value" id="v-pulse-d">1.5s</span>
+        </span>
+        <input type="range" min="0.3" max="4" step="0.1" value="1.5"
+          oninput="document.documentElement.style.setProperty('--pulse-duration', this.value + 's'); document.getElementById('v-pulse-d').textContent = this.value + 's';">
+      </label>
+
+      <label class="control">
+        <span class="control-header">
+          <span class="control-label">Pulse scale</span>
+          <span class="control-value" id="v-pulse-s">1.3</span>
+        </span>
+        <input type="range" min="1" max="2" step="0.05" value="1.3"
+          oninput="document.documentElement.style.setProperty('--pulse-scale', this.value); document.getElementById('v-pulse-s').textContent = this.value;">
+      </label>
+
+      <label class="control">
+        <span class="control-header">
+          <span class="control-label">Spin duration</span>
+          <span class="control-value" id="v-spin-d">2s</span>
+        </span>
+        <input type="range" min="0.3" max="6" step="0.1" value="2"
+          oninput="document.documentElement.style.setProperty('--spin-duration', this.value + 's'); document.getElementById('v-spin-d').textContent = this.value + 's';">
+      </label>
+
+      <label class="control">
+        <span class="control-header">
+          <span class="control-label">Bounce height</span>
+          <span class="control-value" id="v-bounce">-40px</span>
+        </span>
+        <input type="range" min="-100" max="0" step="2" value="-40"
+          oninput="document.documentElement.style.setProperty('--bounce-height', this.value + 'px'); document.getElementById('v-bounce').textContent = this.value + 'px';">
+      </label>
+
+      <div class="control-buttons">
+        <button class="btn-ghost" onclick="document.getElementById('stage').classList.toggle('paused'); this.textContent = document.getElementById('stage').classList.contains('paused') ? 'Resume' : 'Pause';">Pause</button>
+      </div>
+    </aside>
+  </section>
+
+  <section class="walkthrough">
+    <h2>How to build this</h2>
+    <p class="lede">Animations have two halves: <strong>define</strong> the timeline with <code>@keyframes</code>, then <strong>apply</strong> it with the <code>animation</code> property.</p>
+
+    <ol class="steps">
+      <li>
+        <h3>Markup: just the elements</h3>
+        <p>No special wrapper, no JavaScript trigger. CSS animations run themselves the moment the element exists.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="dots"><span></span><span></span><span></span></span><span class="filename">index.html</span></div>
+<pre><code><span class="tok-punc">&lt;</span><span class="tok-sel">div</span> <span class="tok-prop">class</span><span class="tok-punc">=</span><span class="tok-str">"dot pulse"</span><span class="tok-punc">&gt;&lt;/</span><span class="tok-sel">div</span><span class="tok-punc">&gt;</span>
+<span class="tok-punc">&lt;</span><span class="tok-sel">div</span> <span class="tok-prop">class</span><span class="tok-punc">=</span><span class="tok-str">"dot spin"</span><span class="tok-punc">&gt;&lt;/</span><span class="tok-sel">div</span><span class="tok-punc">&gt;</span>
+<span class="tok-punc">&lt;</span><span class="tok-sel">div</span> <span class="tok-prop">class</span><span class="tok-punc">=</span><span class="tok-str">"dot bounce"</span><span class="tok-punc">&gt;&lt;/</span><span class="tok-sel">div</span><span class="tok-punc">&gt;</span></code></pre>
+        </div>
+      </li>
+
+      <li>
+        <h3>Define a timeline with <code>@keyframes</code></h3>
+        <p>Pick a name (here <code>pulse</code>) and describe what the element looks like at different points. <code>0%</code> is the start, <code>100%</code> is the end. You can use any percentages in between.</p>
+        <p>The browser interpolates everything else.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="dots"><span></span><span></span><span></span></span><span class="filename">styles.css</span></div>
+<pre><code><span class="tok-at">@keyframes</span> <span class="tok-sel">pulse</span> <span class="tok-punc">{</span>
+  <span class="tok-num">0%</span><span class="tok-punc">,</span> <span class="tok-num">100%</span> <span class="tok-punc">{</span> <span class="tok-prop">transform</span><span class="tok-punc">:</span> <span class="tok-fn">scale</span><span class="tok-punc">(</span><span class="tok-num">1</span><span class="tok-punc">);</span>   <span class="tok-prop">opacity</span><span class="tok-punc">:</span> <span class="tok-num">1</span><span class="tok-punc">;</span>   <span class="tok-punc">}</span>
+  <span class="tok-num">50%</span>      <span class="tok-punc">{</span> <span class="tok-prop">transform</span><span class="tok-punc">:</span> <span class="tok-fn">scale</span><span class="tok-punc">(</span><span class="tok-num">1.3</span><span class="tok-punc">);</span> <span class="tok-prop">opacity</span><span class="tok-punc">:</span> <span class="tok-num">.6</span><span class="tok-punc">;</span>  <span class="tok-punc">}</span>
+<span class="tok-punc">}</span></code></pre>
+        </div>
+      </li>
+
+      <li>
+        <h3>Apply the animation with the shorthand</h3>
+        <p>The order is: <code>name duration easing delay iteration direction fill-mode</code>. You rarely need all seven. The most common shape is just three: name, duration, easing, and <code>infinite</code> if you want it to loop.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="dots"><span></span><span></span><span></span></span><span class="filename">styles.css</span></div>
+<pre><code><span class="tok-sel">.dot.pulse</span> <span class="tok-punc">{</span>
+  <span class="tok-prop">animation</span><span class="tok-punc">:</span> <span class="tok-sel">pulse</span> <span class="tok-num">1.5s</span> <span class="tok-key">ease-in-out</span> <span class="tok-key">infinite</span><span class="tok-punc">;</span>
+<span class="tok-punc">}</span></code></pre>
+        </div>
+      </li>
+
+      <li>
+        <h3>Reuse the pattern for spin and bounce</h3>
+        <p>Same two-step recipe. The spinner uses <code>linear</code> because anything else would stutter — a wheel slows down twice per revolution if you ease it.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="dots"><span></span><span></span><span></span></span><span class="filename">styles.css</span></div>
+<pre><code><span class="tok-at">@keyframes</span> <span class="tok-sel">spin</span> <span class="tok-punc">{</span>
+  <span class="tok-key">to</span> <span class="tok-punc">{</span> <span class="tok-prop">transform</span><span class="tok-punc">:</span> <span class="tok-fn">rotate</span><span class="tok-punc">(</span><span class="tok-num">360deg</span><span class="tok-punc">);</span> <span class="tok-punc">}</span>
+<span class="tok-punc">}</span>
+<span class="tok-at">@keyframes</span> <span class="tok-sel">bounce</span> <span class="tok-punc">{</span>
+  <span class="tok-num">0%</span><span class="tok-punc">,</span> <span class="tok-num">100%</span> <span class="tok-punc">{</span> <span class="tok-prop">transform</span><span class="tok-punc">:</span> <span class="tok-fn">translateY</span><span class="tok-punc">(</span><span class="tok-num">0</span><span class="tok-punc">);</span>     <span class="tok-punc">}</span>
+  <span class="tok-num">50%</span>      <span class="tok-punc">{</span> <span class="tok-prop">transform</span><span class="tok-punc">:</span> <span class="tok-fn">translateY</span><span class="tok-punc">(</span><span class="tok-num">-40px</span><span class="tok-punc">);</span> <span class="tok-punc">}</span>
+<span class="tok-punc">}</span>
+
+<span class="tok-sel">.dot.spin</span>   <span class="tok-punc">{</span> <span class="tok-prop">animation</span><span class="tok-punc">:</span> <span class="tok-sel">spin</span>   <span class="tok-num">2s</span>   <span class="tok-key">linear</span>      <span class="tok-key">infinite</span><span class="tok-punc">;</span> <span class="tok-punc">}</span>
+<span class="tok-sel">.dot.bounce</span> <span class="tok-punc">{</span> <span class="tok-prop">animation</span><span class="tok-punc">:</span> <span class="tok-sel">bounce</span> <span class="tok-num">0.9s</span> <span class="tok-key">ease-in-out</span> <span class="tok-key">infinite</span><span class="tok-punc">;</span> <span class="tok-punc">}</span></code></pre>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="anatomy">
+    <h2>Anatomy of <code>@keyframes</code></h2>
+    <p class="lede">Every character in this 4-line block has a job. Here's what each part means and how the browser reads it.</p>
+
+    <div class="code-block">
+      <div class="code-header"><span class="dots"><span></span><span></span><span></span></span><span class="filename">bounce.css</span></div>
+<pre><code><span class="tok-at">@keyframes</span> <span class="tok-sel">bounce</span> <span class="tok-punc">{</span>
+  <span class="tok-num">0%</span><span class="tok-punc">,</span> <span class="tok-num">100%</span> <span class="tok-punc">{</span> <span class="tok-prop">transform</span><span class="tok-punc">:</span> <span class="tok-fn">translateY</span><span class="tok-punc">(</span><span class="tok-num">0</span><span class="tok-punc">);</span>     <span class="tok-punc">}</span>
+  <span class="tok-num">50%</span>      <span class="tok-punc">{</span> <span class="tok-prop">transform</span><span class="tok-punc">:</span> <span class="tok-fn">translateY</span><span class="tok-punc">(</span><span class="tok-num">-40px</span><span class="tok-punc">);</span> <span class="tok-punc">}</span>
+<span class="tok-punc">}</span></code></pre>
+    </div>
+
+    <div class="anatomy-parts">
+
+      <div class="part">
+        <div><span class="chip"><span class="tok-at">@keyframes</span></span></div>
+        <div class="explain">
+          <p>A CSS <strong>at-rule</strong> — a special directive that always starts with <code>@</code> and configures stylesheet behavior. Other at-rules you've seen: <code>@media</code>, <code>@font-face</code>, <code>@import</code>.</p>
+          <p><code>@keyframes</code> doesn't style anything by itself. It just <em>declares</em> a named timeline that other elements can <em>use</em> later via the <code>animation</code> property.</p>
+        </div>
+      </div>
+
+      <div class="part">
+        <div><span class="chip"><span class="tok-sel">bounce</span></span></div>
+        <div class="explain">
+          <p>The <strong>name</strong> you give this timeline. Same naming rules as CSS custom properties — letters, digits, hyphens, underscores, no spaces.</p>
+          <p>This is the string you'll write later to apply the animation: <code>animation: bounce 1s ease infinite;</code>. The name in <code>@keyframes</code> and the name after <code>animation:</code> have to match exactly.</p>
+        </div>
+      </div>
+
+      <div class="part">
+        <div><span class="chip"><span class="tok-punc">{ ... }</span></span></div>
+        <div class="explain">
+          <p>The <strong>body</strong> of the at-rule. Inside, you write a series of mini-rules — but instead of element selectors (like <code>.btn</code>), the "selectors" here are <strong>positions on the timeline</strong> (percentages or the keywords <code>from</code> / <code>to</code>).</p>
+        </div>
+      </div>
+
+      <div class="part">
+        <div><span class="chip"><span class="tok-num">0%, 100%</span></span></div>
+        <div class="explain">
+          <p>A <strong>keyframe selector</strong>. <code>0%</code> means "the start of the animation," <code>100%</code> means "the end." The comma means <em>apply this same declaration block to BOTH points</em>.</p>
+          <p>It's the same idea as comma-grouping element selectors: <code>.a, .b { color: red; }</code> applies to both. Here it just saves us from writing the <code>translateY(0)</code> declaration twice.</p>
+          <p>You can also use the keywords <code>from</code> (= <code>0%</code>) and <code>to</code> (= <code>100%</code>) for short two-stop animations.</p>
+        </div>
+      </div>
+
+      <div class="part">
+        <div><span class="chip"><span class="tok-num">50%</span></span></div>
+        <div class="explain">
+          <p>A keyframe selector at the <strong>midpoint</strong> of the timeline. If the animation has a duration of <code>1s</code>, this rule applies <code>500ms</code> in.</p>
+          <p>You can have as many of these as you want: <code>0%</code>, <code>25%</code>, <code>40%</code>, <code>70%</code>, <code>100%</code>… each one is a waypoint. The browser <strong>interpolates everything in between</strong>.</p>
+          <p>Order in the source doesn't matter — the browser sorts keyframes by percentage internally. You could put <code>50%</code> before <code>0%</code> and it would behave the same.</p>
+        </div>
+      </div>
+
+      <div class="part">
+        <div><span class="chip"><span class="tok-punc">{</span> <span class="tok-prop">transform</span><span class="tok-punc">:</span> <span class="tok-fn">translateY</span><span class="tok-punc">(</span><span class="tok-num">-40px</span><span class="tok-punc">);</span> <span class="tok-punc">}</span></span></div>
+        <div class="explain">
+          <p>A <strong>declaration block</strong> — regular CSS property/value pairs. These describe what the element looks like <em>at that exact moment in the timeline</em>.</p>
+          <p>You can put multiple declarations inside: <code>{ transform: …; opacity: 0.5; color: red; }</code>. Each property is interpolated independently between keyframes.</p>
+          <p>Not every property has to appear at every keyframe. If a property is only listed at one, the browser interpolates it from whatever value the element currently has.</p>
+        </div>
+      </div>
+
+      <div class="part">
+        <div><span class="chip">how it plays</span></div>
+        <div class="explain">
+          <p>Given the bounce above, the browser draws this:</p>
+          <p>• At <code>0%</code> — <code>translateY(0)</code> (resting)<br>
+             • From <code>0% → 50%</code> — interpolates smoothly from <code>0</code> to <code>-40px</code> (rising)<br>
+             • At <code>50%</code> — <code>translateY(-40px)</code> (peak)<br>
+             • From <code>50% → 100%</code> — interpolates back from <code>-40px</code> to <code>0</code> (falling)<br>
+             • At <code>100%</code> — <code>translateY(0)</code> (resting again)</p>
+          <p>With <code>animation: bounce 1s infinite</code>, that whole cycle takes 1 second and repeats forever — a perfect bounce.</p>
+        </div>
+      </div>
+
+      <div class="part">
+        <div><span class="chip">implicit start &amp; end</span></div>
+        <div class="explain">
+          <p>If you omit <code>0%</code> or <code>100%</code>, the browser fills it in from the element's current styles. So <code>@keyframes fadeUp { to { opacity: 1; } }</code> is valid — the implicit <code>0%</code> is whatever the element already looks like (typically <code>opacity: 0</code> set on the base class).</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="notes cols-2">
+    <div class="note">
+      <h3>infinite, alternate, forwards</h3>
+      <p><code>infinite</code> loops forever. <code>alternate</code> reverses each loop (ping-pong). <code>forwards</code> keeps the final keyframe state after a one-shot animation ends.</p>
+    </div>
+    <div class="note">
+      <h3>Spin needs linear</h3>
+      <p>A spinner with <code>ease</code> stutters because it slows down twice per revolution. Always use <code>linear</code> for continuous rotation.</p>
+    </div>
+    <div class="note">
+      <h3>Pause from CSS</h3>
+      <p>Toggle a class with <code>animation-play-state: paused</code> and every animation under that class stops mid-frame. The Pause button in the controls does exactly this.</p>
+    </div>
+    <div class="note">
+      <h3>Transition vs animation</h3>
+      <p>If you need a one-shot A → B on a trigger, use <code>transition</code>. If you need a loop or a multi-stop timeline, use <code>animation</code>.</p>
+    </div>
+  </section>
+
+  <nav class="lesson-nav">
+    <a class="nav-link prev" href="03-transform.html">← Previous</a>
+    <a class="nav-link home" href="index.html">All lessons</a>
+    <a class="nav-link next" href="05-real-world.html">Next →</a>
+  </nav>
+
+</div>
+</body>
+</html>
